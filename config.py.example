@@ -1,0 +1,55 @@
+"""Global configuration for the Rihui Inventory prototype (template).
+
+Copy this file to ``config.py`` and fill in your own values before running.
+The real ``config.py`` is git-ignored so credentials never enter the repository.
+
+The application supports two database back-ends:
+
+* ``mysql``  -- production mode, matches the internship report (MySQL 8.0 + PyMySQL).
+* ``sqlite`` -- fallback mode, zero-install, used when MySQL is not reachable so that
+                the prototype can always be demonstrated.
+
+Set ``DB_TYPE`` explicitly, or leave it as ``auto`` to let the application try MySQL
+first and silently fall back to SQLite when the server is unavailable.
+
+All settings can be overridden with environment variables (recommended for any
+non-local deployment) — see the RIHUI_* names below.
+"""
+
+import os
+
+# ---------------------------------------------------------------------------
+# Database
+# ---------------------------------------------------------------------------
+# 'auto' | 'mysql' | 'sqlite'
+DB_TYPE = os.environ.get('RIHUI_DB_TYPE', 'auto').lower()
+
+MYSQL_CONFIG = {
+    'host': os.environ.get('RIHUI_DB_HOST', '127.0.0.1'),
+    'port': int(os.environ.get('RIHUI_DB_PORT', 3306)),
+    'user': os.environ.get('RIHUI_DB_USER', 'root'),
+    # Leave empty here. Set RIHUI_DB_PASSWORD in your environment, or edit your
+    # local config.py. Never commit a real password to the repository.
+    'password': os.environ.get('RIHUI_DB_PASSWORD', ''),
+    'database': os.environ.get('RIHUI_DB_NAME', 'rihui_inventory'),
+    'charset': 'utf8mb4',
+    'autocommit': False,
+}
+
+SQLITE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                           'rihui_inventory.db')
+
+# ---------------------------------------------------------------------------
+# Flask
+# ---------------------------------------------------------------------------
+SECRET_KEY = os.environ.get('RIHUI_SECRET_KEY', 'change-me-in-production')
+JSON_SORT_KEYS = False
+JSON_AS_ASCII = False
+
+# Default operator recorded on every inbound / outbound movement.
+DEFAULT_OPERATOR = os.environ.get('RIHUI_OPERATOR', 'warehouse-clerk')
+
+# Server
+HOST = os.environ.get('RIHUI_HOST', '127.0.0.1')
+PORT = int(os.environ.get('RIHUI_PORT', 5000))
+DEBUG = os.environ.get('RIHUI_DEBUG', '1') == '1'

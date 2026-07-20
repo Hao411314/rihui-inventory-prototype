@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+.idea/
+.vscode/
+rihui_inventory.db
+*.log
+.DS_Store
+
+# Local credentials — never commit the real config (contains DB password)
+config.py
+# Project backup / handover checklist (local only)
+答辩前_GitHub补齐清单.md
