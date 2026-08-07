@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Rihui Inventory{% endblock %}</title>
+  <link href="{{ url_for('static', filename='css/bootstrap.min.css') }}" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="{{ url_for('pages.dashboard') }}">Rihui Inventory</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('pages.dashboard') }}">Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('pages.products_page') }}">Commodities</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('pages.inbound_page') }}">Inbound</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('pages.outbound_page') }}">Outbound</a></li>
+      </ul>
+      <span class="navbar-text small">Sanhe City Rihui Trading Co., Ltd.</span>
+    </div>
+  </div>
+</nav>
+
+<main class="container py-4">
+  <div id="alertBox"></div>
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="text-center text-muted py-3 small border-top">
+  Rihui Inventory prototype &middot; Etugen University &middot; Programming Internship I
+  &middot; Hao ManRu (ESE23D053)
+</footer>
+
+<script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
+<script>
+  /** Render a Bootstrap alert at the top of the page. */
+  function showAlert(type, msg) {
+    document.getElementById('alertBox').innerHTML =
+      '<div class="alert alert-' + type + ' alert-dismissible fade show" role="alert">' +
+      msg + '<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>';
+  }
+
+  /** Thin wrapper around fetch(): sends JSON, parses JSON, throws on HTTP error. */
+  async function api(url, method, body) {
+    const opt = { method: method, headers: {} };
+    if (body) {
+      opt.headers['Content-Type'] = 'application/json';
+      opt.body = JSON.stringify(body);
+    }
+    const res = await fetch(url, opt);
+    const data = await res.json().catch(function () { return {}; });
+    if (!res.ok) { throw new Error(data.error || ('HTTP ' + res.status)); }
+    return data;
+  }
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

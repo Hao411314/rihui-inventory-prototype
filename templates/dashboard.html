@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Dashboard &middot; Rihui Inventory{% endblock %}
+
+{% block content %}
+<h4 class="mb-4">Inventory Dashboard</h4>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card border-primary">
+      <div class="card-body">
+        <div class="stat-label">Active Commodities</div>
+        <div class="stat-value text-primary">{{ stats.products }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card border-success">
+      <div class="card-body">
+        <div class="stat-label">Total Stock</div>
+        <div class="stat-value text-success">{{ stats.stock }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card border-danger">
+      <div class="card-body">
+        <div class="stat-label">Below Safety Stock</div>
+        <div class="stat-value text-danger">{{ stats.low_stock }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card border-secondary">
+      <div class="card-body">
+        <div class="stat-label">Movements (In / Out)</div>
+        <div class="stat-value text-secondary">{{ stats.inbound }} / {{ stats.outbound }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header bg-danger text-white fw-semibold">Stock Alert</div>
+      <div class="card-body p-0">
+        {% if low %}
+        <table class="table table-sm table-hover mb-0 align-middle">
+          <thead class="table-light">
+            <tr><th>Commodity</th><th class="text-end">Stock</th><th class="text-end">Threshold</th><th class="text-end">Shortfall</th></tr>
+          </thead>
+          <tbody>
+            {% for r in low %}
+            <tr>
+              <td>{{ r.name }}</td>
+              <td class="text-end text-danger fw-semibold">{{ r.current_quantity }}</td>
+              <td class="text-end">{{ r.safety_threshold }}</td>
+              <td class="text-end">{{ r.shortfall }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <p class="text-muted mb-0 p-3">Every commodity is above its safety threshold.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header bg-success text-white fw-semibold">Best Sellers (Top 10)</div>
+      <div class="card-body p-0">
+        {% if best %}
+        <table class="table table-sm table-hover mb-0 align-middle">
+          <thead class="table-light">
+            <tr><th>#</th><th>Commodity</th><th class="text-end">Qty Out</th><th class="text-end">Amount</th></tr>
+          </thead>
+          <tbody>
+            {% for r in best %}
+            <tr>
+              <td>{{ loop.index }}</td>
+              <td>{{ r.name }}</td>
+              <td class="text-end">{{ r.total_outbound }}</td>
+              <td class="text-end">{{ '%.2f'|format(r.total_amount or 0) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <p class="text-muted mb-0 p-3">No outbound movement has been recorded yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

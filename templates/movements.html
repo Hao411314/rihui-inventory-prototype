@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% set is_inbound = (mode == 'inbound') %}
+{% block title %}{{ 'Inbound' if is_inbound else 'Outbound' }} &middot; Rihui Inventory{% endblock %}
+
+{% block content %}
+<h4 class="mb-3">{{ 'Inbound Registration' if is_inbound else 'Outbound Registration' }}</h4>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header fw-semibold {{ 'bg-success text-white' if is_inbound else 'bg-warning' }}">
+        {{ 'Receive from Supplier' if is_inbound else 'Sell to Customer' }}
+      </div>
+      <div class="card-body">
+        <form id="movementForm">
+          <div class="mb-2">
+            <label class="form-label">Commodity <span class="text-danger">*</span></label>
+            <select class="form-select" name="product_id" required>
+              <option value="">-- select --</option>
+              {% for p in products %}
+              <option value="{{ p.id }}">
+                {{ p.name }}
+                {% if not is_inbound %}(stock: {{ p.current_quantity }}){% endif %}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Quantity <span class="text-danger">*</span></label>
+            <input class="form-control" name="quantity" type="number" min="1" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Unit Price</label>
+            <input class="form-control" name="unit_price" type="number" step="0.01" min="0"
+                   placeholder="default: catalogue price">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">{{ 'Supplier' if is_inbound else 'Customer' }}</label>
+            <select class="form-select" name="{{ 'supplier_id' if is_inbound else 'customer_id' }}">
+              <option value="">-- none --</option>
+              {% for s in parties %}
+              <option value="{{ s.id }}">{{ s.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Date</label>
+            <input class="form-control" name="{{ 'inbound_date' if is_inbound else 'outbound_date' }}"
+                   type="date" value="{{ today }}">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Operator</label>
+            <input class="form-control" name="operator" value="warehouse-clerk">
+          </div>
+          <button class="btn {{ 'btn-success' if is_inbound else 'btn-warning' }} w-100" type="submit">
+            Submit
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header fw-semibold">
+        Recent {{ 'Inbound' if is_inbound else 'Outbound' }} Records
+      </div>
+      <div class="card-body p-0">
+        {% if records %}
+        <table class="table table-sm table-hover mb-0 align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>ID</th><th>Commodity</th>
+              <th>{{ 'Supplier' if is_inbound else 'Customer' }}</th>
+              <th class="text-end">Qty</th><th class="text-end">Unit Price</th>
+              <th>Date</th><th>Operator</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in records %}
+            <tr>
+              <td>{{ r.id }}</td>
+              <td class="fw-semibold">{{ r.product_name }}</td>
+              <td class="small">{{ r.supplier_name if is_inbound else r.customer_name }}</td>
+              <td class="text-end">{{ r.quantity }}</td>
+              <td class="text-end">{{ '%.2f'|format(r.unit_price or 0) }}</td>
+              <td class="small">{{ r.inbound_date if is_inbound else r.outbound_date }}</td>
+              <td class="small">{{ r.operator }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <p class="text-muted p-3 mb-0">No record yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const endpoint = '/api/{{ mode }}';
+
+  document.getElementById('movementForm').addEventListener('submit', async function (event) {
+    event.preventDefault();
+    const form = new FormData(event.target);
+    const payload = {};
+    form.forEach(function (value, key) {
+      if (value !== '') { payload[key] = value; }
+    });
+    payload.product_id = parseInt(payload.product_id, 10);
+    payload.quantity = parseInt(payload.quantity, 10);
+    if (payload.unit_price !== undefined) { payload.unit_price = parseFloat(payload.unit_price); }
+
+    try {
+      const result = await api(endpoint, 'POST', payload);
+      showAlert('success', 'Recorded successfully. New stock: ' + result.current_quantity + '.');
+      setTimeout(function () { location.reload(); }, 900);
+    } catch (err) {
+      showAlert('danger', 'Submission failed: ' + err.message);
+    }
+  });
+</script>
+{% endblock %}

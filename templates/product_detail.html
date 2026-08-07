@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} &middot; Rihui Inventory{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0">{{ product.name }}</h4>
+  <div>
+    <a class="btn btn-sm btn-outline-warning" href="/products/{{ product.id }}/edit">Edit</a>
+    <a class="btn btn-sm btn-secondary" href="{{ url_for('pages.products_page') }}">Back</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header fw-semibold">Commodity Information</div>
+      <ul class="list-group list-group-flush">
+        <li class="list-group-item d-flex justify-content-between">
+          <span class="text-muted">ID</span><span>{{ product.id }}</span></li>
+        <li class="list-group-item d-flex justify-content-between">
+          <span class="text-muted">Specification</span><span>{{ product.specification }}</span></li>
+        <li class="list-group-item d-flex justify-content-between">
+          <span class="text-muted">Unit</span><span>{{ product.unit }}</span></li>
+        <li class="list-group-item d-flex justify-content-between">
+          <span class="text-muted">Purchase Price</span>
+          <span>{{ '%.2f'|format(product.purchase_price or 0) }}</span></li>
+        <li class="list-group-item d-flex justify-content-between">
+          <span class="text-muted">Selling Price</span>
+          <span>{{ '%.2f'|format(product.selling_price or 0) }}</span></li>
+        <li class="list-group-item d-flex justify-content-between">
+          <span class="text-muted">Supplier</span><span>{{ product.supplier_name or '-' }}</span></li>
+        <li class="list-group-item d-flex justify-content-between">
+          <span class="text-muted">Current Stock</span>
+          <span class="fw-bold {% if product.current_quantity < product.safety_threshold %}text-danger{% else %}text-success{% endif %}">
+            {{ product.current_quantity }} {{ product.unit }}
+          </span></li>
+        <li class="list-group-item d-flex justify-content-between">
+          <span class="text-muted">Safety Threshold</span><span>{{ product.safety_threshold }}</span></li>
+        <li class="list-group-item d-flex justify-content-between">
+          <span class="text-muted">Created</span><span class="small">{{ product.created_at }}</span></li>
+      </ul>
+    </div>
+    <div class="d-grid gap-2 mt-3">
+      <a class="btn btn-success" href="{{ url_for('pages.inbound_page') }}">Register Inbound</a>
+      <a class="btn btn-warning" href="{{ url_for('pages.outbound_page') }}">Register Outbound</a>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header fw-semibold">Movement History (latest 30)</div>
+      <div class="card-body p-0">
+        {% if movements %}
+        <table class="table table-sm table-hover mb-0 align-middle">
+          <thead class="table-light">
+            <tr><th>Type</th><th>Date</th><th class="text-end">Quantity</th>
+                <th class="text-end">Unit Price</th><th>Operator</th></tr>
+          </thead>
+          <tbody>
+            {% for m in movements %}
+            <tr>
+              <td>
+                {% if m.kind == 'IN' %}
+                  <span class="badge bg-success">Inbound</span>
+                {% else %}
+                  <span class="badge bg-warning text-dark">Outbound</span>
+                {% endif %}
+              </td>
+              <td>{{ m.date }}</td>
+              <td class="text-end">{{ m.quantity }}</td>
+              <td class="text-end">{{ '%.2f'|format(m.unit_price or 0) }}</td>
+              <td class="small">{{ m.operator }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <p class="text-muted p-3 mb-0">No movement recorded for this commodity yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

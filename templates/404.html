@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Not Found &middot; Rihui Inventory{% endblock %}
+{% block content %}
+<div class="text-center py-5">
+  <h1 class="display-5 text-muted">404</h1>
+  <p class="lead">{{ message or 'The requested page does not exist.' }}</p>
+  <a class="btn btn-primary" href="{{ url_for('pages.dashboard') }}">Back to Dashboard</a>
+</div>
+{% endblock %}

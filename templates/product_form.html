@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if product else 'New' }} Commodity &middot; Rihui Inventory{% endblock %}
+
+{% block content %}
+<h4 class="mb-3">{{ 'Edit Commodity' if product else 'Register New Commodity' }}</h4>
+
+<div class="card">
+  <div class="card-body">
+    <form id="productForm">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Commodity Name <span class="text-danger">*</span></label>
+          <input class="form-control" name="name" required
+                 value="{{ product.name if product else '' }}"
+                 placeholder="e.g. Wire Plier 6 inch">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Specification <span class="text-danger">*</span></label>
+          <input class="form-control" name="specification" required
+                 value="{{ product.specification if product else '' }}"
+                 placeholder="e.g. 6&quot;/160mm">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Unit <span class="text-danger">*</span></label>
+          <input class="form-control" name="unit" required
+                 value="{{ product.unit if product else 'piece' }}"
+                 placeholder="piece / box / roll">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Purchase Price <span class="text-danger">*</span></label>
+          <input class="form-control" name="purchase_price" type="number" step="0.01" min="0" required
+                 value="{{ product.purchase_price if product else '' }}">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Selling Price</label>
+          <input class="form-control" name="selling_price" type="number" step="0.01" min="0"
+                 value="{{ product.selling_price if product else '' }}">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Safety Threshold</label>
+          <input class="form-control" name="safety_threshold" type="number" min="0"
+                 value="{{ product.safety_threshold if product else 0 }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Supplier</label>
+          <select class="form-select" name="supplier_id">
+            <option value="">-- none --</option>
+            {% for s in suppliers %}
+            <option value="{{ s.id }}"
+              {% if product and product.supplier_id == s.id %}selected{% endif %}>{{ s.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="mt-4">
+        <button class="btn btn-primary" type="submit">
+          {{ 'Save Changes' if product else 'Create Commodity' }}
+        </button>
+        <a class="btn btn-secondary" href="{{ url_for('pages.products_page') }}">Back to List</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const isEdit = {{ 'true' if product else 'false' }};
+  const productId = {{ product.id if product else 'null' }};
+
+  document.getElementById('productForm').addEventListener('submit', async function (event) {
+    event.preventDefault();
+    const form = new FormData(event.target);
+    const payload = {};
+    form.forEach(function (value, key) {
+      if (value !== '') { payload[key] = value; }
+    });
+    // Numeric fields must reach the API as numbers, not strings.
+    ['purchase_price', 'selling_price', 'safety_threshold'].forEach(function (k) {
+      if (payload[k] !== undefined) { payload[k] = parseFloat(payload[k]); }
+    });
+    if (payload.supplier_id !== undefined) { payload.supplier_id = parseInt(payload.supplier_id, 10); }
+
+    try {
+      if (isEdit) {
+        await api('/api/products/' + productId, 'PUT', payload);
+        showAlert('success', 'Commodity updated successfully.');
+      } else {
+        const created = await api('/api/products', 'POST', payload);
+        showAlert('success', 'Commodity created with ID ' + created.id + '.');
+        event.target.reset();
+      }
+      setTimeout(function () { location.href = '{{ url_for("pages.products_page") }}'; }, 900);
+    } catch (err) {
+      showAlert('danger', 'Save failed: ' + err.message);
+    }
+  });
+</script>
+{% endblock %}
