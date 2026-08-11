@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 580" width="900" height="580" font-family="Arial, Helvetica, sans-serif">
+  <defs>
+    <marker id="arrowDown" markerWidth="10" markerHeight="8" refX="9" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#37474f"/>
+    </marker>
+    <marker id="arrowUp" markerWidth="10" markerHeight="8" refX="9" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#37474f"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="900" height="580" fill="#ffffff"/>
+  <text x="450" y="34" text-anchor="middle" font-size="21" font-weight="bold" fill="#0d47a1">
+    Three-Tier System Architecture — Rihui Inventory Prototype
+  </text>
+  <text x="450" y="56" text-anchor="middle" font-size="12" fill="#607d8b">
+    Browser → Flask REST API → Relational Database
+  </text>
+
+  <!-- Actor -->
+  <g>
+    <circle cx="70" cy="110" r="20" fill="#eceff1" stroke="#37474f" stroke-width="1.6"/>
+    <text x="70" y="115" text-anchor="middle" font-size="15" fill="#37474f">W</text>
+    <text x="70" y="146" text-anchor="middle" font-size="11" fill="#37474f">Warehouse</text>
+    <text x="70" y="160" text-anchor="middle" font-size="11" fill="#37474f">Clerk</text>
+    <line x1="92" y1="110" x2="188" y2="110" stroke="#37474f" stroke-width="1.6" marker-end="url(#arrowDown)"/>
+    <text x="118" y="102" font-size="10.5" fill="#37474f">uses</text>
+  </g>
+
+  <!-- ===== Presentation tier ===== -->
+  <g>
+    <rect x="200" y="76" width="500" height="92" rx="6" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/>
+    <rect x="200" y="76" width="500" height="28" rx="6" fill="#1565c0"/>
+    <text x="450" y="95" text-anchor="middle" font-size="14" font-weight="bold" fill="#ffffff">
+      PRESENTATION TIER  (client browser)
+    </text>
+    <text x="216" y="122" font-size="12" fill="#0d47a1">HTML5 · Bootstrap 5 · vanilla JavaScript (fetch)</text>
+    <text x="216" y="142" font-size="12" fill="#0d47a1">Pages: Dashboard · Commodity list / create / edit / detail · Inbound · Outbound</text>
+    <text x="216" y="158" font-size="11" fill="#546e7a">Responsive layout — usable on desktop, tablet and smartphone</text>
+  </g>
+
+  <!-- Arrow presentation -> application -->
+  <g>
+    <line x1="450" y1="168" x2="450" y2="212" stroke="#37474f" stroke-width="2" marker-end="url(#arrowDown)"/>
+    <text x="462" y="194" font-size="11" fill="#37474f">HTTP / JSON (REST)</text>
+    <text x="462" y="206" font-size="10" fill="#78909c">e.g. POST /api/products</text>
+  </g>
+
+  <!-- ===== Application tier ===== -->
+  <g>
+    <rect x="200" y="216" width="500" height="150" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+    <rect x="200" y="216" width="500" height="28" rx="6" fill="#2e7d32"/>
+    <text x="450" y="235" text-anchor="middle" font-size="14" font-weight="bold" fill="#ffffff">
+      APPLICATION TIER  (Python 3 · Flask)
+    </text>
+    <text x="216" y="262" font-size="12" fill="#1b5e20">Blueprints</text>
+    <rect x="216" y="270" width="110" height="34" rx="3" fill="#c8e6c9" stroke="#43a047"/>
+    <text x="271" y="291" text-anchor="middle" font-size="11.5" fill="#1b5e20">products.py</text>
+    <rect x="336" y="270" width="110" height="34" rx="3" fill="#c8e6c9" stroke="#43a047"/>
+    <text x="391" y="291" text-anchor="middle" font-size="11.5" fill="#1b5e20">inventory.py</text>
+    <rect x="456" y="270" width="110" height="34" rx="3" fill="#c8e6c9" stroke="#43a047"/>
+    <text x="511" y="291" text-anchor="middle" font-size="11.5" fill="#1b5e20">inbound.py</text>
+    <rect x="576" y="270" width="112" height="34" rx="3" fill="#c8e6c9" stroke="#43a047"/>
+    <text x="632" y="291" text-anchor="middle" font-size="11.5" fill="#1b5e20">outbound.py</text>
+
+    <text x="216" y="326" font-size="12" fill="#1b5e20">Cross-cutting concerns</text>
+    <text x="216" y="344" font-size="11" fill="#33691e">input validation · parameterised SQL · transactions · soft delete · HTTP status codes</text>
+    <text x="216" y="358" font-size="11" fill="#33691e">docstrings · PEP 8 · structured logging</text>
+  </g>
+
+  <!-- Arrow application -> data -->
+  <g>
+    <line x1="450" y1="366" x2="450" y2="410" stroke="#37474f" stroke-width="2" marker-end="url(#arrowDown)"/>
+    <text x="462" y="392" font-size="11" fill="#37474f">SQL (PyMySQL / sqlite3)</text>
+    <text x="462" y="404" font-size="10" fill="#78909c">parameterised queries only</text>
+  </g>
+
+  <!-- ===== Data tier ===== -->
+  <g>
+    <rect x="200" y="414" width="500" height="118" rx="6" fill="#fff8e1" stroke="#ef6c00" stroke-width="2"/>
+    <rect x="200" y="414" width="500" height="28" rx="6" fill="#ef6c00"/>
+    <text x="450" y="433" text-anchor="middle" font-size="14" font-weight="bold" fill="#ffffff">
+      DATA TIER  (MySQL 8.0 — SQLite fallback)
+    </text>
+    <rect x="216" y="454" width="150" height="28" rx="3" fill="#ffe0b2" stroke="#fb8c00"/>
+    <text x="291" y="472" text-anchor="middle" font-size="11" fill="#e65100">product</text>
+    <rect x="376" y="454" width="150" height="28" rx="3" fill="#ffe0b2" stroke="#fb8c00"/>
+    <text x="451" y="472" text-anchor="middle" font-size="11" fill="#e65100">inventory</text>
+    <rect x="536" y="454" width="152" height="28" rx="3" fill="#ffe0b2" stroke="#fb8c00"/>
+    <text x="612" y="472" text-anchor="middle" font-size="11" fill="#e65100">inbound_record</text>
+    <rect x="216" y="492" width="150" height="28" rx="3" fill="#ffe0b2" stroke="#fb8c00"/>
+    <text x="291" y="510" text-anchor="middle" font-size="11" fill="#e65100">outbound_record</text>
+    <rect x="376" y="492" width="150" height="28" rx="3" fill="#ffe0b2" stroke="#fb8c00"/>
+    <text x="451" y="510" text-anchor="middle" font-size="11" fill="#e65100">supplier</text>
+    <rect x="536" y="492" width="152" height="28" rx="3" fill="#ffe0b2" stroke="#fb8c00"/>
+    <text x="612" y="510" text-anchor="middle" font-size="11" fill="#e65100">customer</text>
+  </g>
+
+  <!-- Side annotation: version control -->
+  <g>
+    <rect x="716" y="216" width="170" height="150" rx="6" fill="#f3e5f5" stroke="#6a1b9a" stroke-width="2"/>
+    <rect x="716" y="216" width="170" height="28" rx="6" fill="#6a1b9a"/>
+    <text x="801" y="235" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#ffffff">VERSION CONTROL</text>
+    <text x="728" y="264" font-size="11" fill="#4a148c">Git · GitHub</text>
+    <text x="728" y="282" font-size="11" fill="#4a148c">focused commits</text>
+    <text x="728" y="300" font-size="11" fill="#4a148c">README · docs/</text>
+    <text x="728" y="318" font-size="11" fill="#4a148c">ER + architecture</text>
+    <text x="728" y="336" font-size="11" fill="#4a148c">screenshots/</text>
+    <text x="728" y="354" font-size="11" fill="#4a148c">tests/</text>
+    <line x1="700" y1="291" x2="714" y2="291" stroke="#6a1b9a" stroke-width="1.4"/>
+  </g>
+
+  <text x="450" y="556" text-anchor="middle" font-size="11" fill="#607d8b">
+    Each tier is replaceable: the JSON contract lets the frontend move to a SPA framework without touching the backend.
+  </text>
+</svg>
