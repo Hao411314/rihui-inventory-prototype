@@ -14,3 +14,5 @@ rihui_inventory.db
 config.py
 # Project backup / handover checklist (local only)
 答辩前_GitHub补齐清单.md
+# Local push helper (run manually, not part of the repository)
+一键推送到GitHub.bat

@@ -10,7 +10,7 @@ Report highlights related to this project:
 - Appendix F - project directory structure
 - Appendix G - system screenshots (see `screenshots/`)
 - Appendix H - ER diagram and system architecture (see `docs/`)
-- Appendix I - repository link: https://github.com/haomanru-intern/rihui-inventory-prototype
+- Appendix I - repository link: https://github.com/Hao411314/rihui-inventory-prototype
 
 ## Mapping to this repository
 
@@ -21,4 +21,4 @@ Report highlights related to this project:
 | Appendix F structure | top-level directories |
 | Appendix G screenshots | `screenshots/` |
 | Appendix H diagrams | `docs/` (SVG + PNG) |
-| Appendix I link | https://github.com/haomanru-intern/rihui-inventory-prototype |
+| Appendix I link | https://github.com/Hao411314/rihui-inventory-prototype |
