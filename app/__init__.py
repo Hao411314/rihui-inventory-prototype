@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 
-from flask import Flask
+from flask import Flask, jsonify, redirect, request, session, url_for
 
 from app.utils.db import init_db
 
@@ -32,17 +32,28 @@ def create_app():
     # Prepare the schema before serving any request.
     init_db(seed=True)
 
+    from app.blueprints.auth import bp as auth_bp
+    from app.blueprints.documents import bp as documents_bp
     from app.blueprints.inbound import bp as inbound_bp
     from app.blueprints.inventory import bp as inventory_bp
     from app.blueprints.outbound import bp as outbound_bp
     from app.blueprints.pages import bp as pages_bp
     from app.blueprints.products import bp as products_bp
+    from app.blueprints.reports import bp as reports_bp
 
-    app.register_blueprint(products_bp)
-    app.register_blueprint(inventory_bp)
-    app.register_blueprint(inbound_bp)
-    app.register_blueprint(outbound_bp)
-    app.register_blueprint(pages_bp)
+    for blueprint in (products_bp, inventory_bp, inbound_bp, outbound_bp,
+                       pages_bp, auth_bp, documents_bp, reports_bp):
+        app.register_blueprint(blueprint)
+
+    @app.before_request
+    def require_login():
+        """Protect every page and API route behind a signed session."""
+        public = {'auth.login', 'auth.logout', 'health', 'static'}
+        if request.endpoint in public or session.get('user_id'):
+            return None
+        if request.path.startswith('/api/'):
+            return jsonify({'error': 'login required'}), 401
+        return redirect(url_for('auth.login', next=request.path))
 
     @app.route('/api/health')
     def health():

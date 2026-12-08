@@ -151,18 +151,48 @@ def _read_sql(filename: str) -> list[str]:
     return [stmt.strip() for stmt in body.split(';') if stmt.strip()]
 
 
+def _ensure_default_accounts() -> None:
+    """Create the two demonstration accounts when the account table is empty.
+
+    Passwords are hashed with Werkzeug's PBKDF2 implementation; no plain-text
+    credential is ever written to the database.
+    """
+    row = query_one('SELECT COUNT(*) AS c FROM app_user')
+    if not row or row['c'] > 0:
+        return
+    from werkzeug.security import generate_password_hash
+    for username, password, full_name, role in (
+        ('admin', 'admin123', 'Yang Liu (Company Supervisor)', 'admin'),
+        ('intern', 'intern123', 'Hao ManRu (Software Assistant Intern)', 'intern'),
+    ):
+        execute(
+            'INSERT INTO app_user (username, password_hash, full_name, role) '
+            'VALUES (%s, %s, %s, %s)',
+            (username, generate_password_hash(password), full_name, role),
+        )
+
+
 def init_db(seed: bool = True) -> None:
-    """Create the schema (and optionally load the sample data) if needed."""
+    """Apply every migration for the active back-end, then seed if needed.
+
+    Migration files are named ``NNN_name_mysql.sql`` / ``NNN_name_sqlite.sql``
+    and are applied in filename order.  Sample data (002) is only loaded when the
+    commodity table is empty, so existing demonstration data is never overwritten.
+    """
     resolve_db_type()
-    schema_file = ('001_init_mysql.sql' if _ACTIVE_TYPE == 'mysql'
-                   else '001_init_sqlite.sql')
-    for stmt in _read_sql(schema_file):
-        execute(stmt)
+    suffix = 'mysql' if _ACTIVE_TYPE == 'mysql' else 'sqlite'
+    migrations = sorted(
+        name for name in os.listdir(DB_DIR)
+        if name.endswith('_' + suffix + '.sql') and not name.startswith('002_')
+    )
+    for filename in migrations:
+        for stmt in _read_sql(filename):
+            execute(stmt)
 
     if seed:
         existing = query_one('SELECT COUNT(*) AS c FROM product')
         if existing and existing['c'] == 0:
-            seed_file = ('002_sample_data_mysql.sql' if _ACTIVE_TYPE == 'mysql'
-                         else '002_sample_data_sqlite.sql')
-            for stmt in _read_sql(seed_file):
+            for stmt in _read_sql(f'002_sample_data_{suffix}.sql'):
                 execute(stmt)
+
+    _ensure_default_accounts()

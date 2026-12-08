@@ -179,3 +179,22 @@ def outbound_page():
     customers = query_all('SELECT id, name FROM customer ORDER BY id')
     return render_template('movements.html', mode='outbound', records=records,
                            products=products, parties=customers)
+
+
+@bp.route('/technology')
+def technology():
+    """Show the software languages, frameworks and database used by the system."""
+    from app.utils.db import active_db_type
+    stack = [
+        ('Programming language', 'Python 3', 'Back-end logic, REST API, automated tests'),
+        ('Web framework', 'Flask 3.x', 'Blueprints, routing, templates, signed sessions'),
+        ('Database driver', 'PyMySQL 1.x', 'Parameterised SQL against MySQL'),
+        ('Database', 'MySQL 8.0', 'Six business tables plus account and document tables'),
+        ('Fallback database', 'SQLite 3', 'Zero-install demonstration mode'),
+        ('Front end', 'HTML5 / CSS3 / JavaScript', 'Responsive pages and the online file reader'),
+        ('Testing', 'unittest', 'Integration and feature tests'),
+        ('Diagrams', 'Draw.io', 'ER diagram and three-tier architecture diagram'),
+        ('Version control', 'Git / GitHub', 'Commit history and the v1.0.0 tag'),
+    ]
+    return render_template('technology.html', stack=stack,
+                           backend=active_db_type())
