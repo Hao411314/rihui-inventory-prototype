@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in &middot; Rihui Inventory</title>
+  <link href="{{ url_for('static', filename='css/bootstrap.min.css') }}" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container" style="max-width: 430px; margin-top: 9vh">
+  <div class="card shadow-sm">
+    <div class="card-body p-4">
+      <h4 class="mb-1">Rihui Inventory</h4>
+      <p class="text-muted small">Product Information &amp; Inventory Management Prototype</p>
+      <hr>
+      {% if error %}<div class="alert alert-danger py-2">{{ error }}</div>{% endif %}
+      <form method="post">
+        <div class="mb-3">
+          <label class="form-label" for="username">Username</label>
+          <input class="form-control" id="username" name="username" required autofocus autocomplete="username">
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="password">Password</label>
+          <input class="form-control" id="password" type="password" name="password" required autocomplete="current-password">
+        </div>
+        <button class="btn btn-primary w-100" type="submit">Sign in</button>
+      </form>
+      <hr>
+      <p class="small text-muted mb-0">
+        Demonstration accounts:<br>
+        <b>admin / admin123</b> &mdash; company supervisor<br>
+        <b>intern / intern123</b> &mdash; intern
+      </p>
+    </div>
+  </div>
+  <p class="text-center text-muted small mt-3">
+    Sanhe City Rihui Trading Co., Ltd. &middot; Etugen University &middot; Programming Internship I
+  </p>
+</div>
+</body>
+</html>
