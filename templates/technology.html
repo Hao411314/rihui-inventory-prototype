@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Technology Stack &middot; Rihui Inventory{% endblock %}
+{% block content %}
+<h3 class="mb-1">Technology Stack &amp; Database</h3>
+<p class="text-muted">The prototype is a three-tier web application. The table below lists the software languages,
+  frameworks and tools used on each layer, as required by the internship guideline.</p>
+
+<div class="table-responsive">
+<table class="table table-bordered table-striped align-middle">
+  <thead class="table-light"><tr><th>Layer / purpose</th><th>Software language or tool</th><th>How it is used</th></tr></thead>
+  <tbody>
+  {% for layer, tool, purpose in stack %}
+    <tr><td>{{ layer }}</td><td><b>{{ tool }}</b></td><td>{{ purpose }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<div class="alert alert-secondary">
+  <b>Requirement check.</b> The system is implemented in <b>Python 3</b> with the <b>Flask</b> framework and a
+  <b>relational database</b> (MySQL 8.0, with an automatic SQLite fallback). All business data, user accounts and
+  uploaded-document metadata are stored in database tables; all SQL statements are parameterised.
+  Database currently in use: <b>{{ backend }}</b>.
+</div>
+
+<p class="small text-muted">The same stack is documented in Section 3.1 of the internship report, in the README
+  and in the downloadable inventory summary report.</p>
+{% endblock %}
