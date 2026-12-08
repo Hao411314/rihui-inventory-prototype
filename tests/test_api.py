@@ -38,6 +38,11 @@ class InventoryApiTestCase(unittest.TestCase):
     def setUpClass(cls):
         cls.app = create_app()
         cls.client = cls.app.test_client()
+        # Every route is now session-protected, so simulate a signed-in user.
+        with cls.client.session_transaction() as sess:
+            sess['user_id'] = 1
+            sess['username'] = 'admin'
+            sess['role'] = 'admin'
 
     # ------------------------------------------------------------------
     # IT-01 / IT-02 : product creation and validation

@@ -29,45 +29,63 @@ auditable information system.
 - **Reports** — stock-alert list (below safety threshold) and best sellers (top ten by
   outbound quantity).
 - **Stock-taking correction** — `PATCH /api/inventory/<id>` sets an absolute counted value.
+- **User login** — session-based sign-in for the company supervisor and the intern; every
+  page and API route is protected, and passwords are stored as salted hashes.
+- **Document library** — upload a report or business document, **read it online** in the
+  browser (PDF / image / text) and **download** it again.
+- **Report centre** — download a formatted **inventory summary report** (HTML, printable
+  to PDF) or a **CSV stock export**, both generated from live database queries.
+- **Technology stack page** — lists the programming languages, frameworks and the database
+  used on each layer.
 
 ## 2. Technology stack
 
-| Layer | Technology |
+| Layer | Software language / tool |
 |---|---|
-| Presentation | HTML5, Bootstrap 5.3, vanilla JavaScript (`fetch`) |
-| Application | Python 3.11, Flask 3 |
-| Data | MySQL 8.0 (PyMySQL) — SQLite 3 fallback for zero-install demos |
-| Version control | Git / GitHub |
-| Documentation | Draw.io (SVG), this README, the internship report |
+| Programming language | **Python 3** |
+| Web application | **Flask 3** (blueprints, Jinja2 templates, signed sessions) |
+| Database driver | **PyMySQL** (parameterised SQL) |
+| Database | **MySQL 8.0** — six business tables plus `app_user` and `document` |
+| Fallback database | **SQLite 3** (zero-install demonstration mode) |
+| Front end | **HTML5, CSS3, vanilla JavaScript** (`fetch` / REST API) |
+| Testing | Python **unittest** |
+| Diagrams | **Draw.io** (ER diagram, three-tier architecture) |
+| Version control | **Git / GitHub** |
+
+The same list is shown on the in-app **Technology** page and in Section 3.1 of the
+internship report, and is embedded in the downloadable inventory summary report.
 
 ## 3. Project structure
 
 ```
 rihui-inventory-prototype/
 ├── app/
-│   ├── __init__.py              # Flask application factory
+│   ├── __init__.py              # Flask factory, blueprint registration, login guard
 │   ├── blueprints/
 │   │   ├── products.py          # commodity CRUD endpoints
-│   │   ├── inventory.py         # stock, adjustment, reports
+│   │   ├── inventory.py         # stock, adjustment, low-stock / best-seller reports
 │   │   ├── inbound.py           # inbound movements (stock +)
 │   │   ├── outbound.py          # outbound movements (stock −)
-│   │   └── pages.py             # HTML view layer
-│   └── utils/db.py              # connection layer, placeholder adaptation
+│   │   ├── pages.py             # HTML view layer (incl. Technology page)
+│   │   ├── auth.py              # login / logout / session
+│   │   ├── documents.py         # upload, online reader, download, delete
+│   │   └── reports.py           # HTML and CSV report generation
+│   └── utils/db.py              # connection layer, migrations, account seeding
 ├── db/
 │   ├── 001_init_mysql.sql       # MySQL schema  (initial migration)
 │   ├── 001_init_sqlite.sql      # SQLite schema (fallback)
 │   ├── 002_sample_data_mysql.sql
-│   └── 002_sample_data_sqlite.sql
-├── templates/                   # Jinja2 pages
-├── static/
-│   ├── css/bootstrap.min.css    # vendored so the UI works offline
-│   ├── css/style.css
-│   └── js/bootstrap.bundle.min.js
-├── tests/test_api.py            # integration tests (IT-01 … IT-08)
-├── docs/
-│   ├── er_diagram.svg / .png
-│   └── architecture.svg / .png
-├── screenshots/                 # screenshots used in the internship report
+│   ├── 002_sample_data_sqlite.sql
+│   ├── 003_auth_mysql.sql / 003_auth_sqlite.sql       # app_user table
+│   └── 004_documents_mysql.sql / 004_documents_sqlite.sql  # document table
+├── templates/                   # Jinja2 pages (incl. login, documents, reports, technology)
+├── static/                      # vendored CSS / JS so the UI works offline
+├── tests/
+│   ├── test_api.py              # eight business scenarios IT-01 … IT-08 + health check
+│   └── test_features.py         # login, document library, reports, technology page
+├── docs/                        # ER diagram, architecture diagram
+├── screenshots/                # screenshots used in the internship report
+├── uploads/                     # uploaded documents (git-ignored)
 ├── config.py.example            # copy to config.py; real config.py is git-ignored
 ├── run.py
 ├── requirements.txt
@@ -89,6 +107,9 @@ copy config.py.example config.py     # Windows
 # cp config.py.example config.py      # macOS / Linux
 ```
 
+`Flask>=3.0` and `PyMySQL>=1.1` are the only external dependencies. Password
+hashing uses Werkzeug, which ships with Flask.
+
 ## 5. Running the prototype
 
 ### Option A — SQLite (no database server needed)
@@ -101,7 +122,8 @@ $env:RIHUI_DB_TYPE="sqlite"; python run.py
 RIHUI_DB_TYPE=sqlite python run.py
 ```
 
-The schema and the sample data are created automatically on the first start.
+The schema, the sample data and the demonstration accounts are created automatically
+on the first start.
 
 ### Option B — MySQL 8.0 (production mode, as described in the report)
 
@@ -110,7 +132,6 @@ CREATE DATABASE rihui_inventory CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
 ```
 
 ```bash
-# adjust the credentials through environment variables if necessary
 set RIHUI_DB_TYPE=mysql           # Windows
 export RIHUI_DB_TYPE=mysql        # macOS / Linux
 
@@ -121,7 +142,27 @@ python run.py
 Environment variables: `RIHUI_DB_TYPE`, `RIHUI_DB_HOST`, `RIHUI_DB_PORT`,
 `RIHUI_DB_USER`, `RIHUI_DB_PASSWORD`, `RIHUI_DB_NAME`, `RIHUI_HOST`, `RIHUI_PORT`.
 
-Then open <http://127.0.0.1:5000>.
+Then open <http://127.0.0.1:5000> and sign in.
+
+### Demonstration accounts
+
+| Username | Password | Role |
+|---|---|---|
+| `admin` | `admin123` | Company supervisor (Yang Liu) |
+| `intern` | `intern123` | Software assistant intern (Hao ManRu) |
+
+These accounts are created only when the account table is empty, and their passwords
+are stored as salted Werkzeug hashes. They are for the defense demonstration only.
+
+### Suggested demonstration path
+
+1. Sign in, then read the **Dashboard** (stock, alerts, best sellers).
+2. **Commodities** — create, edit, search and soft-delete a product.
+3. **Inbound / Outbound** — register movements; try an over-stock outbound to see the 409 rejection.
+4. **Documents** — upload a report, open **Read online**, then **Download**.
+5. **Reports** — download the HTML inventory summary and the CSV stock export.
+6. **Technology** — show the programming languages and the database in use.
+7. Show the **GitHub** repository and its commit history / `v1.0.0` tag.
 
 ## 6. REST API
 
@@ -142,7 +183,10 @@ Then open <http://127.0.0.1:5000>.
 | GET | `/api/reports/low-stock` | Commodities below their safety threshold |
 | GET | `/api/reports/best-sellers` | Top ten by outbound quantity |
 | GET | `/api/suppliers` | Supplier reference data |
-| GET | `/api/health` | Health check, reports the active back-end |
+| GET | `/api/health` | Public health check, reports the active back-end |
+
+All API routes except `/api/health` require a signed-in session; an anonymous
+request receives HTTP 401 with `{"error": "login required"}`.
 
 Example:
 
@@ -153,16 +197,32 @@ curl -X POST http://127.0.0.1:5000/api/products \
           "purchase_price":6.5,"selling_price":9.9,"safety_threshold":20}'
 ```
 
+### Page routes added for the defense
+
+| Route | Page |
+|---|---|
+| `/login`, `/logout` | Sign in / sign out |
+| `/documents` | Document library (upload, list, delete) |
+| `/documents/<id>/view` | Online reader |
+| `/documents/<id>/download` | Original file download |
+| `/reports` | Report centre |
+| `/reports/download/inventory-summary.html` | Formatted inventory report download |
+| `/reports/download/inventory-summary.csv` | CSV stock export |
+| `/technology` | Software languages and database in use |
+
 ## 7. Tests
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-The suite covers the eight scenarios documented in Table 3.2 of the internship report
-(IT-01 … IT-08): creation, validation, unknown references, insufficient stock, search,
-report ordering, soft delete with history preservation and stock arithmetic.
-Tests run on a temporary SQLite database, so the development data is never touched.
+`test_api.py` covers the eight scenarios documented in Table 3.2 of the internship
+report (IT-01 … IT-08) plus the health check: creation, validation, unknown references,
+insufficient stock, search, report ordering, soft delete with history preservation and
+stock arithmetic. `test_features.py` adds six checks for the login guard, the
+demonstration account, the new pages, upload / online reading / download, and both
+report formats. Tests run on temporary SQLite databases, so demonstration data is
+never touched.
 
 ## 8. Screenshots
 
@@ -182,8 +242,12 @@ Tests run on a temporary SQLite database, so the development data is never touch
 ## 9. Security notes
 
 - Every SQL statement is **parameterised**; user input is never concatenated into a query.
+- Passwords are stored as **salted hashes** (Werkzeug PBKDF2), never in plain text, and
+  all routes are protected by a signed session.
+- Uploaded files are restricted to an **extension allow-list** and a 20 MB size limit;
+  stored filenames are randomised and the `uploads/` directory is git-ignored.
 - Every write endpoint validates its input and returns meaningful HTTP status codes
-  (400 validation, 404 not found, 409 conflict, 201 created).
+  (400 validation, 401 unauthenticated, 404 not found, 409 conflict, 201 created).
 - Commodity deletion is **soft**, which keeps the audit trail required by the Accounting
   department.
 

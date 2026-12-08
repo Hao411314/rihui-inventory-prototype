@@ -10,6 +10,8 @@ rihui_inventory.db
 *.log
 .DS_Store
 
+# Uploaded files (document library) — user data, never commit
+uploads/
 # Local credentials — never commit the real config (contains DB password)
 config.py
 # Project backup / handover checklist (local only)
