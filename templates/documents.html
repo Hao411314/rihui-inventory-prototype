@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Document Library &middot; Rihui Inventory{% endblock %}
+{% block content %}
+<h3 class="mb-1">Document Library</h3>
+<p class="text-muted">Upload a report or business document, then read it online or download it again.</p>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <form method="post" action="{{ url_for('documents.upload_document') }}" enctype="multipart/form-data">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-5">
+          <label class="form-label" for="file">File (PDF, image, text or Office)</label>
+          <input class="form-control" type="file" id="file" name="file" required>
+        </div>
+        <div class="col-md-5">
+          <label class="form-label" for="description">Description (optional)</label>
+          <input class="form-control" id="description" name="description" placeholder="e.g. Weekly inventory report">
+        </div>
+        <div class="col-md-2">
+          <button class="btn btn-primary w-100" type="submit">Upload</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if docs %}
+<div class="table-responsive">
+<table class="table table-striped align-middle">
+  <thead><tr>
+    <th>#</th><th>File name</th><th>Type</th><th>Size</th>
+    <th>Uploaded by</th><th>Uploaded at</th><th>Actions</th>
+  </tr></thead>
+  <tbody>
+  {% for d in docs %}
+    <tr>
+      <td>{{ d.id }}</td>
+      <td>{{ d.original_name }}{% if d.description %}<div class="small text-muted">{{ d.description }}</div>{% endif %}</td>
+      <td>{{ d.mime_type or 'file' }}</td>
+      <td>{{ (d.file_size / 1024) | round(1) }} KB</td>
+      <td>{{ d.uploaded_by }}</td>
+      <td>{{ d.created_at }}</td>
+      <td class="text-nowrap">
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('documents.view_document', doc_id=d.id) }}">Read online</a>
+        <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('documents.download_document', doc_id=d.id) }}">Download</a>
+        <form method="post" action="{{ url_for('documents.delete_document', doc_id=d.id) }}" style="display:inline"
+              onsubmit="return confirm('Delete this document?');">
+          <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div class="alert alert-info">No documents yet. Upload one to try the online reader.</div>
+{% endif %}
+{% endblock %}
